@@ -216,7 +216,13 @@ if executable('fzf') && get(g:, 'vsnip_use_fzf_features', 0)
   endfunction
 
   function! s:vsnip_use_snippet_from_fzf(prefix)
-    let @s = a:prefix[0]
+    let l:prefix = a:prefix[0]
+    if l:prefix[0] == '['
+      " l:prefix is always a string even if its content is a list so we need eval() to get a real list
+      let l:tmp = eval(l:prefix)
+      let l:prefix = l:tmp[0]
+    endif
+    let @s = l:prefix
     normal "sp==
     call feedkeys("A\<C-j>")
   endfunction
