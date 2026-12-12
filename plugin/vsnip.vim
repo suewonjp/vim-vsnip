@@ -195,12 +195,13 @@ if executable('fzf') && get(g:, 'vsnip_use_fzf_features', 0)
     imap <silent> <C-s>n <Plug>(vsnip-choose-snippet-via-fzf)
   endif
 
-  function! s:vsnip_gather_availabel_snippets() abort
+  function! s:vsnip_gather_available_snippets() abort
     let output = []
     let dirs = [expand('~/.vsnip')]
     let dirs += exists('g:vsnip_snippet_dirs') ? g:vsnip_snippet_dirs : []
     for dir in dirs
-      for file in split(glob($"{dir}/{&filetype}*.json"))
+      " global.json (all-filetype snippets, see autoload/vsnip/source.vim) is optional: glob miss yields an empty list
+      for file in split(glob($"{dir}/{&filetype}*.json")) + split(glob($"{dir}/global.json"))
         if ! filereadable(file) | continue | endif
         let lines = readfile(file)
         if empty(lines) | continue | endif
@@ -229,7 +230,7 @@ if executable('fzf') && get(g:, 'vsnip_use_fzf_features', 0)
 
   function! s:vsnip_choose_snippet_via_fzf() abort
     call fzf#run({
-      \ 'source':  s:vsnip_gather_availabel_snippets(),
+      \ 'source':  s:vsnip_gather_available_snippets(),
       \ 'sink*':   function('s:vsnip_use_snippet_from_fzf'),
       \ 'options': ['--no-multi', '--ansi', '--delimiter', ';:;', '--accept-nth', 1, '--preview', 'ag -F -A 10 --nonumbers --color \"{2} -- {-1}'],
       \ 'down':    '50%'
