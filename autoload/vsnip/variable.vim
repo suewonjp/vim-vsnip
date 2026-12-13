@@ -87,6 +87,15 @@ function! s:CLIPBOARD(context) abort
 endfunction
 call vsnip#variable#register('CLIPBOARD', function('s:CLIPBOARD'))
 
+function! s:SYSTEM_CLIPBOARD(context) abort
+  let l:clipboard = getreg('+')
+  if empty(l:clipboard)
+    return v:null
+  endif
+  return vsnip#indent#trim_base_indent(l:clipboard)
+endfunction
+call vsnip#variable#register('SYSTEM_CLIPBOARD', function('s:SYSTEM_CLIPBOARD'))
+
 function! s:WORKSPACE_NAME(context) abort
   return v:null
 endfunction
